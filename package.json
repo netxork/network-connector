@@ -1,0 +1,27 @@
+{
+  "name": "network-connector",
+  "version": "0.1.0",
+  "description": "General Network connector. The first tool reads one signed-in person's localhost main-agent history for a local day.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "network-connector": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "test": "node --import tsx --test test/**/*.test.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.3",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  }
+}
