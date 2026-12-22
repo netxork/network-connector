@@ -16,7 +16,7 @@ function document() {
     agentName: "Local",
     selection: "pinned",
     chatCount: 2,
-    storage: "local",
+    storage: "network",
     allowed: true,
     turns: [{ id: TURN, role: "user", text: "hello", createdAt: "2026-12-18T12:00:00.000Z" }],
     user_id: "should-not-pass",
@@ -93,6 +93,23 @@ describe("readLocalhostHistory", () => {
       assert.equal(result.history.agentName, "Local");
       assert.equal(result.history.turns[0]?.text, "hello");
       assert.equal("user_id" in result.history, false);
+    }
+  });
+
+  it("refuses local or iCloud storage so other localhost agents stay out", async () => {
+    for (const storage of ["local", "icloud"] as const) {
+      const result = await readLocalhostHistory({
+        supabaseUrl: "https://example.supabase.co",
+        accessToken: "person-token",
+        historyDate: DAY,
+        fetchImpl: async () => jsonResponse(200, {
+          ok: true,
+          historyDate: DAY,
+          document: { ...document(), storage },
+        }),
+      });
+      assert.equal(result.ok, false);
+      if (!result.ok) assert.equal(result.code, "invalid_history");
     }
   });
 

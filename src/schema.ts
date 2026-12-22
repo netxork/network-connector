@@ -27,7 +27,7 @@ export type HistoryDocument = {
   agentName: string;
   selection: "pinned" | "mostChatted";
   chatCount: number;
-  storage: "local" | "icloud" | "network";
+  storage: "network";
   allowed: true;
   turns: HistoryTurn[];
 };
@@ -78,7 +78,8 @@ export function readHistoryDocument(value: unknown): HistoryDocument | null {
   if (typeof value.chatCount !== "number" || !Number.isInteger(value.chatCount) || value.chatCount < 0 || value.chatCount > 1_000_000) {
     return null;
   }
-  if (value.storage !== "local" && value.storage !== "icloud" && value.storage !== "network") return null;
+  // Send to Grok Bot stores Network cloud only. Local and iCloud stay on the device.
+  if (value.storage !== "network") return null;
   if (value.allowed !== true) return null;
   if (!Array.isArray(value.turns) || value.turns.length > HISTORY_TURN_LIMIT) return null;
 

@@ -1,7 +1,7 @@
 {
   "name": "network-connector",
   "version": "0.1.0",
-  "description": "General Network connector. The first tool reads one signed-in person's localhost main-agent history for a local day.",
+  "description": "General Network connector. Grok Bot reads one signed-in person's stored localhost main-agent history for a local day.",
   "type": "module",
   "engines": {
     "node": ">=20"

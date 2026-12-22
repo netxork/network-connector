@@ -16,7 +16,7 @@ function storedDocument() {
     agentName: "Local",
     selection: "mostChatted",
     chatCount: 1,
-    storage: "icloud",
+    storage: "network",
     allowed: true,
     turns: [{ id: "22222222-2222-4222-8222-222222222222", role: "assistant", text: "hello", createdAt: null }],
   };
@@ -72,6 +72,27 @@ describe("connector", () => {
       assert.equal(structured.schema, HISTORY_SCHEMA);
       assert.equal(structured.historyDate, DAY);
       assert.equal(structured.turns?.[0]?.text, "hello");
+      assert.equal((structured as { storage?: string }).storage, "network");
+    } finally {
+      await client.close();
+    }
+  });
+
+  it("refuses a read that names another local agent", async () => {
+    const client = new Client({ name: "test", version: "0.0.0" });
+    const transport = new StreamableHTTPClientTransport(new URL(`${url}/mcp`), {
+      requestInit: { headers: { Authorization: "Bearer person-token" } },
+    });
+    await client.connect(transport);
+    try {
+      const result = await client.callTool({
+        name: "read_localhost_main_agent_history",
+        arguments: {
+          historyDate: DAY,
+          agentID: "33333333-3333-4333-8333-333333333333",
+        },
+      });
+      assert.equal(result.isError, true);
     } finally {
       await client.close();
     }

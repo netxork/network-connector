@@ -25,7 +25,7 @@ const historyOutput = {
   agentName: z.string().max(HISTORY_NAME_LIMIT),
   selection: z.enum(["pinned", "mostChatted"]),
   chatCount: z.number().int(),
-  storage: z.enum(["local", "icloud", "network"]),
+  storage: z.literal("network"),
   allowed: z.literal(true),
   turns: z.array(turnSchema).max(HISTORY_TURN_LIMIT),
 };
@@ -38,12 +38,14 @@ function registerHistoryTool(server: McpServer, context: ToolContext): void {
     {
       title: "Read localhost main-agent history",
       description:
-        "Read the signed-in person's localhost main-agent history for one local day. " +
+        "Read the signed-in person's stored localhost main-agent history for one local day, for Grok Bot. " +
         `The post is schema ${HISTORY_SCHEMA}. historyDate is that person's local calendar day, YYYY-MM-DD. ` +
-        "The person is whoever signed in. This tool does not take another person's id.",
-      inputSchema: {
+        "The person is whoever signed in. This tool does not take another person's id or another local agent's id. " +
+        "Only the main local agent is in that day. Other localhost agents stay out of this read. " +
+        "The stored day is Network cloud.",
+      inputSchema: z.object({
         historyDate: z.string().describe("The person's local day, YYYY-MM-DD."),
-      },
+      }).strict(),
       outputSchema: historyOutput,
       annotations: {
         readOnlyHint: true,
@@ -79,7 +81,14 @@ export function registerTools(server: McpServer, context: ToolContext): void {
 }
 
 export function createNetworkServer(context: ToolContext): McpServer {
-  const server = new McpServer({ name: "network", version: "0.1.0" });
+  const server = new McpServer(
+    { name: "network", version: "0.1.0" },
+    {
+      instructions:
+        "Grok Bot uses this connector to read one signed-in person's stored localhost main-agent history for a local day. " +
+        "The read is Network cloud only. Other localhost agents are not in that day.",
+    },
+  );
   registerTools(server, context);
   return server;
 }
