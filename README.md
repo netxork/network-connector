@@ -2,7 +2,7 @@
 
 A general connector for Network. It speaks [Model Context Protocol](https://modelcontextprotocol.io) over Streamable HTTP at `/mcp`.
 
-The first tool reads one signed-in person's localhost main-agent history for a local day.
+Grok Bot uses the first tool to read one signed-in person's stored localhost main-agent history for a local day.
 
 ## Tool
 
@@ -10,8 +10,10 @@ The first tool reads one signed-in person's localhost main-agent history for a l
 
 * Schema: `localhost.main-agent.history`
 * `historyDate` is that person's local calendar day, `YYYY-MM-DD`
-* The person is whoever is signed in. The tool does not take another person's id
+* The person is whoever is signed in. The tool does not take another person's id, and it does not take another local agent's id
 * The history is the main local agent: the one they pinned, or the one they chat with most
+* Other localhost agents stay out of that read
+* The stored day is Network cloud. Local and iCloud history stay on the device
 
 The post is stored by the Network Supabase function `localhost-history`. This connector reads that function. It does not call Grok, and it does not pull from the phone.
 
@@ -33,7 +35,7 @@ The read is:
 GET /functions/v1/localhost-history?historyDate=YYYY-MM-DD
 ```
 
-A matching day returns `{ "ok": true, "historyDate": "YYYY-MM-DD", "document": { ... } }`. The document is schema `localhost.main-agent.history`, version 1, from `com.network.localhost`.
+A matching day returns `{ "ok": true, "historyDate": "YYYY-MM-DD", "document": { ... } }`. The document is schema `localhost.main-agent.history`, version 1, from `com.network.localhost`, with `storage` set to `network`.
 
 ## Run
 
