@@ -55,7 +55,7 @@ describe("connector", () => {
   it("lists the history tool and reads one local day for the signed-in person", async () => {
     const client = new Client({ name: "test", version: "0.0.0" });
     const transport = new StreamableHTTPClientTransport(new URL(`${url}/mcp`), {
-      requestInit: { headers: { Authorization: "Bearer person-token" } },
+      requestInit: { headers: { Authorization: "Bearer aaa.bbb.ccc" } },
     });
     await client.connect(transport);
     try {
@@ -67,7 +67,7 @@ describe("connector", () => {
         arguments: { historyDate: DAY },
       });
       assert.equal(result.isError, undefined);
-      assert.equal(authorization, "Bearer person-token");
+      assert.equal(authorization, "Bearer aaa.bbb.ccc");
       const structured = result.structuredContent as { schema?: string; historyDate?: string; turns?: { text: string }[] };
       assert.equal(structured.schema, HISTORY_SCHEMA);
       assert.equal(structured.historyDate, DAY);
@@ -81,7 +81,7 @@ describe("connector", () => {
   it("refuses a read that names another local agent", async () => {
     const client = new Client({ name: "test", version: "0.0.0" });
     const transport = new StreamableHTTPClientTransport(new URL(`${url}/mcp`), {
-      requestInit: { headers: { Authorization: "Bearer person-token" } },
+      requestInit: { headers: { Authorization: "Bearer aaa.bbb.ccc" } },
     });
     await client.connect(transport);
     try {
@@ -99,19 +99,13 @@ describe("connector", () => {
   });
 
   it("refuses a read when nobody is signed in", async () => {
-    const client = new Client({ name: "test", version: "0.0.0" });
-    const transport = new StreamableHTTPClientTransport(new URL(`${url}/mcp`));
-    await client.connect(transport);
-    try {
-      const result = await client.callTool({
-        name: "read_localhost_main_agent_history",
-        arguments: { historyDate: DAY },
-      });
-      assert.equal(result.isError, true);
-      const text = result.content.find((item) => item.type === "text");
-      assert.equal(text && "text" in text ? text.text : "", "Sign in to read history.");
-    } finally {
-      await client.close();
-    }
+    const response = await fetch(`${url}/mcp`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: {} }),
+    });
+    assert.equal(response.status, 401);
+    assert.match(response.headers.get("www-authenticate") ?? "", /resource_metadata=/);
+    assert.deepEqual(await response.json(), { error: "Sign in to read history." });
   });
 });
