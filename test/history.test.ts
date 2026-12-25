@@ -50,7 +50,7 @@ describe("readLocalhostHistory", () => {
     let called = false;
     const result = await readLocalhostHistory({
       supabaseUrl: "https://example.supabase.co",
-      accessToken: "person-token",
+      accessToken: "aaa.bbb.ccc",
       historyDate: "18/12/2026",
       fetchImpl: async () => {
         called = true;
@@ -66,7 +66,7 @@ describe("readLocalhostHistory", () => {
     let seen: { url: string; method: string; authorization: string | null; apikey: string | null; body: string | undefined } | undefined;
     const result = await readLocalhostHistory({
       supabaseUrl: "https://user:secret@example.supabase.co/extra?token=no",
-      accessToken: "person-token",
+      accessToken: "aaa.bbb.ccc",
       historyDate: DAY,
       fetchImpl: async (input, init) => {
         const headers = new Headers(init?.headers);
@@ -83,7 +83,7 @@ describe("readLocalhostHistory", () => {
 
     assert.equal(seen?.method, "GET");
     assert.equal(seen?.url, `https://example.supabase.co/functions/v1/localhost-history?historyDate=${DAY}`);
-    assert.equal(seen?.authorization, "Bearer person-token");
+    assert.equal(seen?.authorization, "Bearer aaa.bbb.ccc");
     assert.equal(seen?.apikey, null);
     assert.equal(seen?.body, undefined);
     assert.equal(result.ok, true);
@@ -100,7 +100,7 @@ describe("readLocalhostHistory", () => {
     for (const storage of ["local", "icloud"] as const) {
       const result = await readLocalhostHistory({
         supabaseUrl: "https://example.supabase.co",
-        accessToken: "person-token",
+        accessToken: "aaa.bbb.ccc",
         historyDate: DAY,
         fetchImpl: async () => jsonResponse(200, {
           ok: true,
@@ -116,7 +116,7 @@ describe("readLocalhostHistory", () => {
   it("refuses a document for a different schema or day", async () => {
     const wrongSchema = await readLocalhostHistory({
       supabaseUrl: "https://example.supabase.co",
-      accessToken: "person-token",
+      accessToken: "aaa.bbb.ccc",
       historyDate: DAY,
       fetchImpl: async () => jsonResponse(200, {
         ok: true,
@@ -128,7 +128,7 @@ describe("readLocalhostHistory", () => {
 
     const wrongDay = await readLocalhostHistory({
       supabaseUrl: "https://example.supabase.co",
-      accessToken: "person-token",
+      accessToken: "aaa.bbb.ccc",
       historyDate: DAY,
       fetchImpl: async () => jsonResponse(200, { ok: true, historyDate: "2026-12-17", document: document() }),
     });
@@ -138,7 +138,7 @@ describe("readLocalhostHistory", () => {
   it("maps a missing day and a function that does not serve reads", async () => {
     const missing = await readLocalhostHistory({
       supabaseUrl: "https://example.supabase.co",
-      accessToken: "person-token",
+      accessToken: "aaa.bbb.ccc",
       historyDate: DAY,
       fetchImpl: async () => jsonResponse(404, { ok: false, code: "not_found", error: "raw stored history" }),
     });
@@ -146,7 +146,7 @@ describe("readLocalhostHistory", () => {
 
     const unread = await readLocalhostHistory({
       supabaseUrl: "https://example.supabase.co",
-      accessToken: "person-token",
+      accessToken: "aaa.bbb.ccc",
       historyDate: DAY,
       fetchImpl: async () => jsonResponse(405, { ok: false, code: "method_not_allowed", error: "Method not allowed." }),
     });

@@ -41,8 +41,8 @@ function registerHistoryTool(server: McpServer, context: ToolContext): void {
         "Read the signed-in person's stored localhost main-agent history for one local day, for Grok Bot. " +
         `The post is schema ${HISTORY_SCHEMA}. historyDate is that person's local calendar day, YYYY-MM-DD. ` +
         "The person is whoever signed in. This tool does not take another person's id or another local agent's id. " +
-        "Only the main local agent is in that day. Other localhost agents stay out of this read. " +
-        "The stored day is Network cloud.",
+        "Only the pinned main local agent is in that day. The daily post keeps that agent's turns from the past 24 hours. " +
+        "Other localhost agents stay out of this read. The stored day is Network cloud.",
       inputSchema: z.object({
         historyDate: z.string().describe("The person's local day, YYYY-MM-DD."),
       }).strict(),
@@ -86,7 +86,7 @@ export function createNetworkServer(context: ToolContext): McpServer {
     {
       instructions:
         "Grok Bot uses this connector to read one signed-in person's stored localhost main-agent history for a local day. " +
-        "The read is Network cloud only. Other localhost agents are not in that day.",
+        "The stored day is the pinned main agent's past 24 hours on Network cloud. Other localhost agents are not in that day.",
     },
   );
   registerTools(server, context);
