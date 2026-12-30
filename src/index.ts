@@ -10,6 +10,8 @@ const running = await startConnector({
   port,
   host: "0.0.0.0",
   supabaseUrl: process.env.NETWORK_SUPABASE_URL,
+  publishableKey: process.env.NETWORK_PUBLISHABLE_KEY,
+  publicUrl: process.env.NETWORK_CONNECTOR_PUBLIC_URL,
 });
 
 console.log(`Network connector listening on ${running.url}`);
